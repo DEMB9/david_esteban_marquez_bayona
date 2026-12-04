@@ -10,7 +10,7 @@ Esta aplicación compara precios de termómetros, tensiómetros, glucómetros, t
 
 Se probó en Linux con Python 3.14.10, Streamlit 1.67.0 y Plotly 7.1.0. Usar Python 3.14 y las versiones de `requirements.txt`.
 
-Desde `juan_camilo_bonilla_rodriguez/taller_2/`:
+Desde `juan_camilo_bonilla_rodriguez/parcial 2/`:
 
 ```bash
 python3 -m venv .venv
@@ -24,7 +24,7 @@ En Windows, activar el entorno con `.venv\Scripts\Activate.ps1`. Abrir la direcc
 ## Estructura
 
 ```text
-taller_2/
+parcial 2/
 ├── app.py                       # Entrada y navegación
 ├── db.py                        # SQL, filtros, indicadores, cambios y canasta
 ├── scraper.py                   # Extractores reutilizados y coordinación de la actualización
