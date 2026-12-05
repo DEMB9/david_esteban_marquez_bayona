@@ -350,9 +350,27 @@ base sin ninguna candidata, el base más la variable, el modelo final sin ella y
 
 ```{python}
 pe = leer("proxy_evidencia")
+pr0 = leer("proxy_resumen").set_index("indicador")["valor"]
 tabla(pe[["variable", "tipo", "spearman", "WAPE_base", "WAPE_base_mas_variable", "WAPE_final_sin",
           "WAPE_final_con", "pct_shap_modelo_con_todo", "decision"]], 2)
+pv = pe.set_index("variable")
 ```
+
+Cuando se quita una candidata, también se quitan las variables derivadas de ella (por ejemplo,
+`prop_dias_uti` con los días de UCI); si no, la información seguiría entrando por la puerta de atrás.
+Lectura de la tabla:
+
+- **Monetarias:** solo con `VAL_SH` el WAPE baja de `{python} num(pr0["WAPE sin ninguna candidata"], 1)` % a
+  `{python} num(pv.loc["VAL_SH","WAPE_base_mas_variable"], 1)` %, y agregada al modelo final lo deja en
+  `{python} num(pv.loc["VAL_SH","WAPE_final_con"], 1)` %. Una sola columna hace casi todo el trabajo porque
+  es una parte de la factura.
+- **Facturación y tarifa:** `QT_DIARIAS`, `DIAR_ACOM` y la tarifa SIGTAP casi no mueven el modelo
+  final (de `{python} num(pr0["WAPE modelo final (sin proxies)"], 2)` % a 8,5 %). Eliminarlas cuesta muy
+  poco desempeño.
+- **Utilización:** quitar los días de UCI del modelo final sube el WAPE a
+  `{python} num(pv.loc["UTI_MES_TO","WAPE_final_sin"], 1)` %, y quitar la estancia a
+  `{python} num(pv.loc["DIAS_PERM","WAPE_final_sin"], 1)` %. Son las variables más informativas sin ser
+  dinero. Por eso se discute su conservación abajo y se muestran escenarios sin ellas.
 
 ## Evidencia 4: peso en SHAP
 
@@ -774,10 +792,11 @@ estancia.
   quedan truncadas.
 - **Datos de 2025 aún abiertos.** El DATASUS acepta reprocesamientos durante meses, así que los
   últimos meses pueden cambiar levemente.
-- **Evidencia de proxies.** La tabla de "WAPE con y sin cada variable" se calculó sobre una muestra y
-  con variables derivadas que comparten información (`exceso_dias_sigtap`, `prop_dias_uti`), por lo
-  que subestima el aporte individual de los días. Los escenarios A–F, con todos los datos y quitando
-  también las variables derivadas, son la evidencia más limpia.
+- **Evidencia de proxies.** La tabla de "WAPE con y sin cada variable" usa una muestra de 400 mil
+  internaciones y 600 rondas, por lo que sus valores difieren algo de los del modelo final. Cada
+  candidata se quita junto con sus variables derivadas (`exceso_dias_sigtap`, `prop_dias_uti`) para
+  no subestimar su aporte. Aun así, las variables están correlacionadas, y el aporte "individual" de
+  cada una depende de qué otras queden en el modelo.
 - **Modelamiento.** Por costo computacional, Ridge, k-NN, el árbol y Random Forest se ajustaron con
   300 mil filas, y la búsqueda de hiperparámetros de LightGBM fue pequeña. La pérdida L1 optimiza el
   WAPE pero subestima el total (sesgo de −3 %), lo que habría que corregir si el objetivo fuera el
