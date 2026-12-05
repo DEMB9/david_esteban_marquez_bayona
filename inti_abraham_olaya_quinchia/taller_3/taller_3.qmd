@@ -597,8 +597,8 @@ else:
     base_txt = "(pendiente)"
 ```
 
-Se calcularon valores SHAP exactos (`TreeExplainer`) del modelo final sobre una muestra de 20.000
-internaciones de prueba ([`08_shap.py`](scripts/08_shap.py)). Los valores están en **reales**: cada
+Se calcularon valores SHAP exactos (TreeSHAP mediante `pred_contrib` de LightGBM, equivalente a `shap.TreeExplainer`) del modelo final sobre una muestra aleatoria de 1.500
+internaciones de prueba ([`08_shap.py`](scripts/08_shap.py)); el cálculo exacto cuesta ~3 s de CPU por internación con 3.286 árboles de 255 hojas. Los valores están en **reales**: cada
 predicción es el valor base (R\$ `{python} base_txt`, el costo "típico" que predice el modelo) más la suma de
 las contribuciones de cada variable.
 
@@ -663,29 +663,37 @@ cv_media = cvr["WAPE"].iloc[-1]
 Las ocho variables con mayor contribución media absoluta son: `{python} top_txt`. La lectura
 conjunta de la importancia global, el beeswarm, la dependencia y los casos individuales indica:
 
-- **La UCI domina el costo.** Los días en UCI y el tipo de UCI concentran la mayor parte de la
-  contribución. Esto coincide con lo descriptivo (el 10 % de casos con UCI se lleva el 52 % del gasto)
-  y con la lógica de pago del SUS, en la que la UCI se remunera por **diaria** y cada diaria vale
-  varias veces la de una cama de enfermería. La curva de dependencia es casi lineal en los días de
-  UCI, y su pendiente cambia según el tipo de UCI (adulto, pediátrica o neonatal; tipo I, II o III).
-  Clínicamente refleja la **gravedad** de la neumonía: insuficiencia respiratoria, sepsis o
-  ventilación mecánica.
-- **La estancia agrega costo, pero con rendimientos decrecientes.** Los primeros días por encima de
-  lo esperado por el SIGTAP suben el costo predicho, y después el efecto se aplana. El procedimiento
-  de neumonía se paga en buena parte como un **paquete** (AIH con valor fijo por procedimiento), así
-  que una estancia más larga solo encarece cuando genera diarias adicionales o pasa por la UCI.
+- **La UCI domina el costo.** Los días en UCI, la proporción de días en UCI y el tipo de UCI suman
+  cerca de la mitad de la contribución total. Esto coincide con lo descriptivo (el 10 % de casos con
+  UCI se lleva el 52 % del gasto) y con la lógica de pago del SUS, en la que la UCI se remunera por
+  **diaria** y cada diaria vale varias veces la de una cama de enfermería. La dependencia es casi
+  **lineal**: cada día de UCI suma del orden de R\$ 400–450 a la predicción, hasta unos R\$ 8.000
+  con 20 días. Ser "Sin UCI" resta en promedio frente al valor base, y "UCI adulto II" suma unos
+  R\$ 280 adicionales a lo que ya aportan los días. Clínicamente refleja la **gravedad** de la
+  neumonía: insuficiencia respiratoria, sepsis o ventilación mecánica.
+- **La estancia agrega costo, sobre todo combinada con la UCI.** Por debajo de unos 5 días la
+  contribución es negativa: el caso se paga casi solo con el **paquete** del procedimiento (la AIH
+  tiene un valor fijo por procedimiento). A partir de ahí crece de forma aproximadamente lineal, y
+  con una pendiente mucho mayor en los pacientes que pasaron por la UCI (puntos rosados del gráfico
+  de dependencia). Es decir, una estancia larga encarece sobre todo cuando incluye cuidados
+  intensivos.
 - **El hospital importa.** El costo histórico del hospital (calculado fuera de pliegue) y su
   proporción histórica de casos con UCI capturan diferencias de **complejidad y habilitación**:
   hospitales de referencia, con más camas de UCI y con incentivos o complementos locales. Es
   coherente con la gran dispersión entre hospitales (P10 R\$ 578 frente a P90 R\$ 2.501 de costo medio).
-- **La edad y el desenlace.** Los menores de 1 año y los adultos mayores tienen contribuciones
-  positivas. Ambos son grupos de riesgo conocidos para la neumonía grave, y los lactantes usan UCI
-  neonatal o pediátrica, que son más caras. El óbito y la "permanencia" como motivo de salida se
-  asocian con costos altos porque marcan casos graves o estancias que siguen en el mes siguiente.
-- **Los casos individuales lo confirman.** En la internación de costo alto casi toda la diferencia
-  respecto del valor base viene de los días y el tipo de UCI. En la de costo bajo, la ausencia de
-  UCI, una estancia corta y un hospital de bajo costo histórico empujan la predicción por debajo del
-  valor base, hacia el valor del paquete del procedimiento.
+- **Paciente y desenlace pesan poco una vez conocida la internación.** La edad aporta apenas
+  ~0,7 % de la contribución, y el óbito suma en promedio unos R\$ 10. No significa que la edad o la
+  gravedad no importen clínicamente: su efecto ya **pasa por** la UCI y la estancia (los adultos
+  mayores y los lactantes son quienes más usan la UCI), y el modelo atribuye el costo a la variable
+  más directa. La UF también tiene un efecto pequeño pero coherente: los hospitales de PR y SC suman
+  ~R\$ 40 y los del Nordeste restan entre R\$ 20 y R\$ 33, lo que refleja complementos estatales y
+  diferencias en la red hospitalaria.
+- **Los casos individuales lo confirman.** En la internación de costo alto (hombre de 61 años,
+  20 días, todos en UCI adulto II, R\$ 12.946 observados frente a R\$ 12.948 predichos) casi toda la
+  diferencia respecto del valor base viene de los días de UCI y de estancia. En la de costo bajo (un
+  lactante, 2 días, sin UCI, R\$ 582) la ausencia de UCI (−R\$ 226), un hospital de bajo costo
+  histórico (−R\$ 206) y la estancia corta (−R\$ 184) llevan la predicción desde el valor base
+  (R\$ 1.358) hasta el valor del paquete del procedimiento.
 
 ::: {.callout-warning}
 ## Asociación no es causalidad
@@ -711,9 +719,10 @@ alrededor de −3 % (el modelo L1 predice la mediana, que es algo menor que la m
 (`{python} n1(ew, "A")` %).
 
 **2. ¿Qué variables explican el costo?** El uso de **UCI** (días y tipo), la **estancia** en relación
-con lo esperado, el **hospital** (costo y uso histórico de UCI) y, en menor medida, la **edad**, el
-**desenlace** y las comorbilidades. El resto (sexo, raza, municipio) aporta poco una vez que se conoce
-cómo fue la internación.
+con lo esperado y el **hospital** (costo y uso histórico de UCI, tamaño) explican más del 85 % de la
+contribución SHAP. Edad, sexo, raza, municipio, desenlace y comorbilidades aportan poco una vez que
+se conoce cómo fue la internación, porque su efecto se manifiesta a través del uso de UCI y de la
+estancia.
 
 **3. ¿Qué tan confiable es con datos que no usó para entrenar?** Es estable:
 

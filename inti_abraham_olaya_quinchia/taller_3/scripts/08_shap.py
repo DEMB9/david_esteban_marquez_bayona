@@ -51,9 +51,14 @@ def main() -> None:
     X_te = alinear_categorias(X_trva, matriz(te, FINALES))
     modelo = lgb.Booster(model_file=str(PROC / "modelo_final.txt"))
 
-    muestra = X_te.sample(20_000, random_state=SEMILLA)
-    expl = shap.TreeExplainer(modelo)
-    sv = expl(muestra)
+    # TreeSHAP exacto cuesta ~O(árboles x hojas x profundidad^2) por fila (~3 s de CPU por fila con
+    # 3.286 árboles de 255 hojas), por eso se usa una muestra aleatoria de 1.500 internaciones de prueba.
+    muestra = X_te.sample(1_500, random_state=SEMILLA)
+    # TreeSHAP exacto calculado por LightGBM (pred_contrib): mismos valores que shap.TreeExplainer,
+    # pero implementado en C++ multihilo (mucho más rápido con 3.000+ árboles de 255 hojas).
+    contrib = modelo.predict(muestra, pred_contrib=True)
+    sv = shap.Explanation(values=contrib[:, :-1], base_values=contrib[:, -1],
+                          data=muestra.values, feature_names=list(muestra.columns))
     sv.feature_names = [NOMBRES.get(c, c) for c in muestra.columns]
     # Para mostrar las categóricas en los gráficos se usan sus códigos numéricos
     datos_num = muestra.copy()
@@ -123,7 +128,7 @@ def main() -> None:
         e = sv[k]
         e.data = np.array([str(v) for v in muestra.iloc[k].values], dtype=object)
         shap.plots.waterfall(e, max_display=12, show=False)
-        plt.title(f"Internación de costo {etiqueta}: observado R$ {obs[k]:,.0f} | predicho R$ {pred[k]:,.0f}"
+        plt.title(f"Internación de costo {etiqueta}: observado R\\$ {obs[k]:,.0f} | predicho R\\$ {pred[k]:,.0f}"
                   .replace(",", "."), loc="left")
         guardar(plt.gcf(), f"shap_individual_{etiqueta}")
         fila = te.loc[muestra.index[k]]
