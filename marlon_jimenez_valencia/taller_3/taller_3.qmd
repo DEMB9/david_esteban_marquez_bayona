@@ -159,7 +159,8 @@ priorizado en sus programas para reducir las filas de cirugías electivas, así 
 depende de decisiones de financiación que a una aseguradora o a una secretaría de salud le
 interesa entender. **Por qué no se solapa con nadie:** en la planilla del curso la hernia
 inguinal (K40) y la colelitiasis (K80) ya tienen dueño; K42 no se cruza con esos grupos. Se
-revisó en la planilla (5 de diciembre de 2026) que ningún otro estudiante tuviera la K42.
+revisó en la planilla (5 de diciembre de 2026) que ningún otro estudiante tuviera la K42 y se
+registró allí.
 
 # Descarga de los datos
 

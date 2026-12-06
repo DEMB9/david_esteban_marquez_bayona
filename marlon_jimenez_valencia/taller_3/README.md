@@ -95,8 +95,8 @@ escritorio de Claude, trabajando sobre los archivos de mi computador.
 
 **Qué hizo la herramienta:** la mayor parte del trabajo técnico de este taller.
 
-- Propuso la enfermedad (hernia umbilical, K42) y comprobó que tuviera suficientes internaciones
-  y que no estuviera tomada en la planilla.
+- Propuso la enfermedad (hernia umbilical, K42), comprobó que tuviera suficientes internaciones
+  y que no estuviera tomada en la planilla y, a pedido mío, la registró allí a mi nombre.
 - Escribió todo el código: `descarga.py`, `descarga_fuentes.py`, `extraer.py`, `limpieza.py` y
   `modelos.py`, incluidas las correcciones de `limpieza.py` que en un principio iba a hacer yo.
 - Ejecutó las descargas, la limpieza, los modelos y el análisis SHAP.
