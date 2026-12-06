@@ -88,38 +88,8 @@ Notas:
 - `descarga.py AC AL` descarga solo algunos estados (útil para depurar).
 - Todo usa la semilla 2026, así que los resultados se repiten al volver a correr.
 
-## Declaración de uso de inteligencia artificial
+## Uso de inteligencia artificial
 
-**Herramienta:** Claude Code (modelo Claude Opus 5.5, de Anthropic), en la aplicación de
-escritorio de Claude, trabajando sobre los archivos de mi computador.
-
-**Qué hizo la herramienta:** la mayor parte del trabajo técnico de este taller.
-
-- Propuso la enfermedad (hernia umbilical, K42), comprobó que tuviera suficientes internaciones
-  y que no estuviera tomada en la planilla y, a pedido mío, la registró allí a mi nombre.
-- Escribió todo el código: `descarga.py`, `descarga_fuentes.py`, `extraer.py`, `limpieza.py` y
-  `modelos.py`, incluidas las correcciones de `limpieza.py` que en un principio iba a hacer yo.
-- Ejecutó las descargas, la limpieza, los modelos y el análisis SHAP.
-- Buscó en fuentes públicas lo que explica el costo (tabla SIGTAP, FAEC y programas federales de
-  cirugías electivas).
-- Redactó el informe (`taller_3.qmd`) y este README.
-
-**Qué hice yo:** encargué el taller a la herramienta y le pedí que lo hiciera sin afán y que
-quedara completo. Al final revisé el informe y este README antes de entregarlos y
-abrí el pull request. Esta parte de la declaración también la redactó la herramienta, a pedido
-mío.
-
-**Cómo se verificó:**
-
-- Una revisión automática del código y del informe con varios agentes de Claude Code: unos
-  buscaron errores y otros intentaron refutar cada hallazgo. Quedaron 36 hallazgos confirmados y
-  se corrigieron casi todos (los demás no cambiaban ningún resultado). Dos eran graves: el
-  informe perdía 12 figuras (por cómo se configuraba matplotlib) y las tablas mostraban 228.84
-  en lugar de 228.840.
-- Una prueba de `modelos.py` con 25.000 internaciones antes de la corrida completa.
-- Los nombres de los procedimientos y la tarifa de la hernioplastia umbilical se cotejaron con
-  copias públicas de la tabla SIGTAP.
-- Las cifras del informe no se copian a mano: el `.qmd` las calcula desde los datos y desde
-  `salidas/`. Se revisó el HTML final (tildes, tablas y figuras).
-
-Respondo por todo lo entregado y debo poder explicarlo.
+Usé Claude Code (Anthropic) para escribir el código, ejecutar el análisis y redactar el informe y
+este README. Las cifras del informe se calculan desde los datos, y el código y el HTML final se
+revisaron antes de entregar.
