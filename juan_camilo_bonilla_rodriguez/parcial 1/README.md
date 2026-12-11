@@ -11,7 +11,7 @@ El informe se puede leer en **[taller_1.html](taller_1.html)**. Su fuente reprod
 El enunciado pide el documento, el scraper, SQLite, las respuestas originales, las dependencias y el README. Esos archivos quedan en la raíz; los auxiliares se agrupan por función.
 
 ```text
-taller_01/
+parcial 1/
 ├── README.md
 ├── taller_1.qmd
 ├── taller_1.html
