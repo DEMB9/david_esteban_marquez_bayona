@@ -6,6 +6,10 @@ Minería de Datos (2016325) · Universidad Nacional de Colombia · **David Esteb
 - **Base:** la del Taller 2 (`comparador_precios.sqlite`), sin nuevas ejecuciones del scraper. La
   retroalimentación del Taller 2 no pidió cambios.
 - **Informe:** `taller_4.qmd` (y su versión `taller_4.html`).
+- **Nombre de la carpeta:** el enunciado pide una subcarpeta `taller_4/`, pero en mi carpeta del repositorio
+  los nombres `Taller_01` a `Taller_22` ya están ocupados por las actividades y talleres de clase (incluido
+  `Taller_04`). Para no mezclar las entregas, los talleres evaluables van en `Parcial_1` a `Parcial_4`, igual
+  que en las tres entregas anteriores. Esta carpeta, `Parcial_4`, es la entrega del Taller 4.
 
 La aplicación conserva todo el Taller 2 (resumen, comparación, cambios de precio, canasta, actualización y
 calidad de datos) y agrega tres pestañas construidas con el texto de los anuncios:
